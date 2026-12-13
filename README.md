@@ -44,8 +44,9 @@ O **Medusa** é uma ferramenta modular de auditoria de login paralelo via linha 
 Para simular um servidor FTP vulnerável sem bloqueio de tentativas, foi iniciado um servidor local em Python (`pyftpdlib`) na porta `2121` aceitando as credenciais `ankaa:Pastel`.
 
 **Comando executado:**
-bash
+```bash
 medusa -h 127.0.0.1 -n 2121 -U wordlists/users.txt -P wordlists/passwords.txt -M ftp -t 4 -f
+```
 
 * **Resultado:** O Medusa testou as combinações em paralelo e identificou a credencial válida (`User: ankaa Password: Pastel [SUCCESS]`).
 
@@ -57,9 +58,10 @@ medusa -h 127.0.0.1 -n 2121 -U wordlists/users.txt -P wordlists/passwords.txt -M
 Para simular a rota de autenticação de uma aplicação web vulnerável (como o DVWA) sem proteção contra automação, foi desenvolvido o endpoint minimalista `login.py` utilizando **Flask** na porta `8080`, que recebe requisições `POST` nos campos `username` e `password`.
 
 **Comando executado:**
-bash
+```bash
 medusa -h 127.0.0.1 -n 8080 -u ankaa -P wordlists/passwords.txt -M web-form -m FORM:"/login" -m DENY-SIGNAL:"Login failed" -m FORM-DATA:"post?username=&password=" -f
 * **`DENY-SIGNAL`:** Instrui o Medusa a reconhecer a string `"Login failed"` como resposta de erro, identificando sucesso assim que o servidor retorna `"Welcome to DVWA"`.
+```
 
 ![Resultado Web Form Medusa](projeto-medusa/images/web-medusa.png)
 
@@ -69,13 +71,15 @@ medusa -h 127.0.0.1 -n 8080 -u ankaa -P wordlists/passwords.txt -M web-form -m F
 Diferente da força bruta tradicional, o **Password Spraying** testa **uma única senha comum** (`Pastel`) contra **uma lista de múltiplos usuários**, técnica utilizada para contornar políticas de bloqueio de conta (*Account Lockout*).
 
 **1. Enumeração anônima prévia com `smbclient`:**
-bash
+```bash
 smbclient -L //127.0.0.1 -N
+```
 * Permitiu listar os compartilhamentos expostos (`print$`, `IPC$`, `nobody`) antes da tentativa de autenticação.
 
 **2. Execução do Password Spraying com Medusa:**
-bash
+```bash
 medusa -h 127.0.0.1 -U wordlists/users.txt -p Pastel -M smbnt -t 2
+```
 * **Observação Técnica:** Versões modernas do Samba desativam por padrão os protocolos legados **SMBv1 (`NT1`)** e **NTLMv1**. Para simular um ambiente legado vulnerável (como o Metasploitable 2), foi necessário habilitar temporariamente `server min protocol = NT1` e `ntlm auth = yes` no `smb.conf`, restaurando a configuração segura ao término do teste. Além disso, contas inexistentes foram mapeadas como *Guest* pelo Samba, enquanto a conta real `ankaa` autenticou diretamente com `Pastel`.
 
 ![Resultado SMB Medusa](projeto-medusa/images/smb-medusa.png)
