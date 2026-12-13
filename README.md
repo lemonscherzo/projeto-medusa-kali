@@ -55,7 +55,7 @@ medusa -h 127.0.0.1 -n 2121 -U wordlists/users.txt -P wordlists/passwords.txt -M
 ---
 
 ### 2. Automação de Tentativas em Formulário Web (Simulação DVWA)
-Para simular a rota de autenticação de uma aplicação web vulnerável (como o DVWA) sem proteção contra automação, foi desenvolvido o endpoint minimalista `login.py` utilizando **Flask** na porta `8080`, que recebe requisições `POST` nos campos `username` e `password`.
+Para simular a rota de autenticação de uma aplicação web vulnerável (como o DVWA) sem proteção contra automação, foi desenvolvido o endpoint `login.py` utilizando **Flask** na porta `8080`, que recebe requisições `POST` nos campos `username` e `password`.
 
 **Comando executado:**
 ```bash
@@ -86,10 +86,15 @@ medusa -h 127.0.0.1 -U wordlists/users.txt -p Pastel -M smbnt -t 2
 
 ---
 
-## Medidas de Mitigação e Defesa (Blue Team)
+## Medidas de Mitigação e Defesa
 
 1. **Política de Bloqueio de Conta (*Account Lockout*):** Bloquear temporariamente contas após 3 a 5 tentativas falhas consecutivas.
 2. **Limitação de Taxa (*Rate Limiting*):** Aplicar atraso progressivo entre falhas de login e limitar requisições por IP via WAF ou servidor web.
 3. **Autenticação Multifator (MFA):** Exigir um segundo fator de validação para impedir acesso mesmo diante de senhas descobertas.
 4. **Desativação de Protocolos Legados:** Manter **SMBv1**, **NTLMv1** e **FTP** puro desativados, substituindo transferências de arquivos por **SFTP** com chaves criptográficas.
 5. **Monitoramento de Logs (SIEM):** Configurar alertas para múltiplos eventos consecutivos de falha de autenticação originados de um mesmo IP.
+
+---
+
+## Créditos e Metodologia de Estudo
+Este laboratório foi executado, validado e documentado em ambiente local com apoio do **Google Gemini** para revisão de conceitos, diagnóstico de compatibilidade de protocolos (SMBv1/NTLMv1) e estruturação da documentação.
